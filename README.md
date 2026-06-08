@@ -8,6 +8,7 @@ An AI-powered bioinformatics system designed for analyzing environmental DNA (eD
 
 * **Desktop Dashboards**:
   * **2D PyQt6 Dashboard (`marine_app_2d.py`)**: A rich, modern dark-themed Qt application displaying the 2D genetic landscape (PCA), taxonomic distributions, classification heatmaps, ecological status statistics (Shannon Index, Richness), and a discovery table of low-confidence predictions (potential new species).
+  * **Custom Sequence Identification Tab**: Allows users to paste an arbitrary DNA/RNA sequence and predict its species classification and anomaly status (Known vs. Unknown/Anomaly) on the spot.
   * **3D Visualizer (`marine_app.py`)**: Uses the **Rerun SDK** to project genomic profiles in an interactive 3D point-cloud space.
 * **Highly Optimized Bioinformatics Pipeline**:
   * Fast C-accelerated k-mer extraction (using `CountVectorizer` under the hood).

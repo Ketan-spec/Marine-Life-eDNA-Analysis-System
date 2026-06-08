@@ -210,6 +210,46 @@ class MarineDashboard2D(QMainWindow):
         anom_layout.addWidget(self.table_anom)
         self.tabs.addTab(self.tab_anom, "🔍 New Organism Discovery")
         
+        # Tab 5: Custom Sequence Search
+        self.tab_query = QWidget()
+        query_layout = QVBoxLayout(self.tab_query)
+        
+        query_title = QLabel("🔮 Custom Sequence Identification")
+        query_title.setStyleSheet("font-size: 16px; font-weight: bold; margin-bottom: 10px; color: #89b4fa;")
+        query_layout.addWidget(query_title)
+        
+        self.txt_seq_input = QTextEdit()
+        self.txt_seq_input.setPlaceholderText("Paste your DNA/RNA sequence here (A, C, G, T, U characters only)...")
+        self.txt_seq_input.setMaximumHeight(150)
+        self.txt_seq_input.setStyleSheet("background-color: #313244; color: white; padding: 10px; border-radius: 5px;")
+        query_layout.addWidget(self.txt_seq_input)
+        
+        self.btn_predict = QPushButton("🔮 Predict Species")
+        self.btn_predict.setEnabled(False)
+        self.btn_predict.clicked.connect(self.predict_custom_sequence)
+        query_layout.addWidget(self.btn_predict)
+        
+        # Results Group
+        res_group = QGroupBox("Analysis Result")
+        res_layout = QVBoxLayout()
+        
+        self.lbl_pred_status = QLabel("Status: Model not trained yet. Run analysis first.")
+        self.lbl_pred_status.setStyleSheet("color: #a6adc8; font-size: 14px;")
+        self.lbl_pred_class = QLabel("Predicted Species/Taxa: --")
+        self.lbl_pred_class.setStyleSheet("color: #cdd6f4; font-size: 14px;")
+        self.lbl_pred_conf = QLabel("Confidence Score: --%")
+        self.lbl_pred_conf.setStyleSheet("color: #cdd6f4; font-size: 14px;")
+        
+        res_layout.addWidget(self.lbl_pred_status)
+        res_layout.addWidget(self.lbl_pred_class)
+        res_layout.addWidget(self.lbl_pred_conf)
+        
+        res_group.setLayout(res_layout)
+        query_layout.addWidget(res_group)
+        query_layout.addStretch()
+        
+        self.tabs.addTab(self.tab_query, "🔮 Sequence Query")
+        
         main_layout.addWidget(self.tabs)
 
     def load_data(self):
@@ -232,6 +272,7 @@ class MarineDashboard2D(QMainWindow):
 
     def run_analysis(self):
         self.btn_run.setEnabled(False)
+        self.btn_predict.setEnabled(False)
         self.chk_clusters.setEnabled(False)
         self.lbl_status.setText("⏳ Analyzing... Please Wait")
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
@@ -253,6 +294,9 @@ class MarineDashboard2D(QMainWindow):
             self.last_results = results
             # Re-enable UI
             self.btn_run.setEnabled(True)
+            self.btn_predict.setEnabled(True)
+            self.lbl_pred_status.setText("Status: Model trained. Ready for custom query.")
+            self.lbl_pred_status.setStyleSheet("color: #89b4fa; font-size: 14px;")
             self.chk_clusters.setEnabled(True)
             self.lbl_status.setText("✅ Analysis Complete")
             QApplication.restoreOverrideCursor()
@@ -381,8 +425,33 @@ class MarineDashboard2D(QMainWindow):
         self.canvas_insights.draw()
 
 
+    def predict_custom_sequence(self):
+        seq = self.txt_seq_input.toPlainText().strip()
+        if not seq:
+            QMessageBox.warning(self, "Warning", "Please enter a sequence first.")
+            return
+            
+        res = self.controller.predict_single(seq)
+        if "error" in res:
+            QMessageBox.critical(self, "Error", res["error"])
+            return
+            
+        status = res["status"]
+        pred_class = res["predicted_class"]
+        conf = res["confidence"]
+        
+        self.lbl_pred_status.setText(f"Status: {status}")
+        if status == "Known Species":
+            self.lbl_pred_status.setStyleSheet("color: #a6e3a1; font-weight: bold; font-size: 14px;")
+        else:
+            self.lbl_pred_status.setStyleSheet("color: #f38ba8; font-weight: bold; font-size: 14px;")
+            
+        self.lbl_pred_class.setText(f"Predicted Species/Taxa: {pred_class}")
+        self.lbl_pred_conf.setText(f"Confidence Score: {conf:.1%}")
+
     def on_analysis_error(self, err_msg):
         self.btn_run.setEnabled(True)
+        self.btn_predict.setEnabled(self.last_results is not None)
         self.lbl_status.setText("❌ Error")
         QApplication.restoreOverrideCursor()
         import traceback
