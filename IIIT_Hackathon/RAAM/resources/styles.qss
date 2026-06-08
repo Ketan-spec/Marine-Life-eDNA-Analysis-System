@@ -1,0 +1,35 @@
+QMainWindow {
+    background-color: #1e1e1e;
+}
+
+QLabel {
+    color: #ffffff;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+}
+
+QPushButton {
+    background-color: #2979ff;
+    color: white;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+QPushButton:hover {
+    background-color: #2962ff;
+}
+
+QPushButton:pressed {
+    background-color: #0d47a1;
+}
+
+/* Specific Styles for SOS Button */
+QPushButton#sosButton {
+    background-color: #ff1744;
+    border-radius: 50%; /* Circle attempt, needs height/width */
+    font-size: 32px;
+}
+QPushButton#sosButton:hover {
+    background-color: #d50000;
+}
