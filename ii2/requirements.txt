@@ -1,6 +1,0 @@
-PyQt6
-SpeechRecognition
-pyttsx3
-PyAudio
-requests
-pyserial
